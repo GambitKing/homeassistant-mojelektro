@@ -92,34 +92,6 @@ and the custom card:
 
 https://github.com/frlequ/network-tariff-card
 
-## Roadmap
-
-- [X] Add energy output sensors
-- [X] Add config flow (Home Assistant UI setup)
-- [X] Add decimals options for meters
-- [X] Add tariff block power
-- [X] Add energy consumption by blocks
-- [X] Add option to save to long term statistics
-- [X] Cost tracking for fixed-price plans
-- [X] Multi-language Support
-    - [X] English
-    - [ ] Slovenian
-
-
-## Development
-
-Tests run against responses recorded from the real Moj Elektro API (`tests/fixtures`), served by a fake API in `tests/conftest.py` that follows the real one's rules (date ranges, 35-day limit, rate limit). To record fresh responses, copy `.env.example` to `.env`, fill in your token and meter ID, and run:
-
-```bash
-python scripts/record_fixtures.py
-```
-
-Meter IDs, GSRNs, names and addresses are replaced with fake ones in the recording. `.env` is ignored by git, and `scripts/check_secrets.py` (run in CI and by the tests) fails if a token or a value from `.env` would be committed. After cloning, enable the repository's git hooks once, so the check also runs before every commit:
-
-```bash
-git config core.hooksPath .githooks
-```
-
 ### Updating prices
 
 `scripts/seed_prices.py` asks the AGEN-RS comparator for the prices on a few dates (by default the 1st of the last three months, today, next month and next year) and adds them to `prices.json`. The comparator only shows yearly totals, so the script asks for several made-up households and solves the unit prices from the differences; each plan is then checked against one more household, and plans that don't add up are left out. Existing history is kept: prices are stored by the date they apply from.
