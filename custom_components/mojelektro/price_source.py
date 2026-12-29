@@ -1,8 +1,8 @@
 """Load the price list: the copy in this release, or a newer one from GitHub.
 
-Supplier prices change a few times a year. The list in the repository is
-kept up to date (scripts/seed_prices.py), and fetched once a day so a price
-change doesn't need a new release. If GitHub can't be reached, the newest
+Prices change a few times a year. The list in the repository is edited by
+hand (see README.md), and fetched once a day so a price change doesn't need
+a new release. If GitHub can't be reached, the newest
 list already loaded, or the one shipped with the integration, is used.
 """
 

@@ -52,7 +52,7 @@
           "two_tariff": "Billed by high and low tariff (VT/MT)"
         },
         "data_description": {
-          "plan": "Changing the plan recalculates the costs of the last 60 days.",
+          "plan": "Changing the plan recalculates the costs of the last year.",
           "two_tariff": "Turn off if your bill uses a single tariff (ET)."
         }
       },

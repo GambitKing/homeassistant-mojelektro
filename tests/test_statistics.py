@@ -118,11 +118,13 @@ async def test_backfill(
     last_day = TODAY - timedelta(days=1)
     hours = expected_hours(fake_api, READING_TYPE_15MIN_IMPORT, FIRST_DAY, last_day)
 
-    # Every hour from the first backfilled day to the end of yesterday,
-    # including the 25-hour day when clocks went back on Oct 25
-    assert start(rows[0]) == local_midnight_utc(FIRST_DAY)
+    # Moj Elektro has less than the year asked for: every hour from its first
+    # day to the end of yesterday, including the 25-hour day on Oct 25
+    first_day = fake_api.first_day
+    assert first_day > FIRST_DAY
+    assert start(rows[0]) == local_midnight_utc(first_day)
     assert start(rows[-1]) == local_midnight_utc(TODAY) - HOUR
-    assert len(rows) == (STATISTICS_BACKFILL_DAYS * 24) + 1
+    assert len(rows) == (TODAY - first_day).days * 24 + 1
     assert_rows_match(rows, hours)
 
     # No solar: every hour is there, with the odd watt-hour returned
@@ -133,13 +135,40 @@ async def test_backfill(
     )
 
 
+async def test_backfill_full_year(
+    hass: HomeAssistant,
+    fake_api: FakeMojElektro,
+    config_entry: MockConfigEntry,
+    freezer,
+) -> None:
+    fake_api.first_day = FIRST_DAY - timedelta(days=100)
+    freezer.move_to(NOW)
+    await hass.config.async_set_time_zone("Europe/Ljubljana")
+    config_entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+    # A year back and no further, without holes between requests; the
+    # 23-hour and 25-hour days cancel out
+    rows = await get_rows(hass, CONSUMPTION)
+    assert start(rows[0]) == local_midnight_utc(FIRST_DAY)
+    assert start(rows[-1]) == local_midnight_utc(TODAY) - HOUR
+    assert len(rows) == STATISTICS_BACKFILL_DAYS * 24
+    assert_rows_match(
+        rows,
+        expected_hours(
+            fake_api, READING_TYPE_15MIN_IMPORT, FIRST_DAY, TODAY - timedelta(days=1)
+        ),
+    )
+
+
 async def test_backfill_stays_within_api_limits(
     hass: HomeAssistant, fake_api: FakeMojElektro, setup_integration: MockConfigEntry
 ) -> None:
-    # Moj Elektro allows 35 days per request and 5 requests a second: 60 days
-    # take two requests
+    # Moj Elektro allows 35 days per request and 5 requests a second: 365
+    # days take 11 requests
     requests = statistics_requests(fake_api)
-    assert len(requests) == 2
+    assert len(requests) == 11
     for url in requests:
         days = date.fromisoformat(url.query["endTime"]) - date.fromisoformat(
             url.query["startTime"]

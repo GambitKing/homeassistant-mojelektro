@@ -1,14 +1,16 @@
 {
   "domain": "mojelektro",
   "name": "Moj Elektro",
-  "codeowners": [],
+  "codeowners": [
+    "@GambitKing"
+  ],
   "config_flow": true,
   "dependencies": [
     "recorder"
   ],
-  "documentation": "https://github.com/anzecesar/homeassistant-mojelektro",
+  "documentation": "https://github.com/GambitKing/homeassistant-mojelektro",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/anzecesar/homeassistant-mojelektro/issues",
+  "issue_tracker": "https://github.com/GambitKing/homeassistant-mojelektro/issues",
   "requirements": [],
-  "version": "0.4.0"
+  "version": "0.5.0"
 }

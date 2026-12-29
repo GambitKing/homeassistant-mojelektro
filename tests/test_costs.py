@@ -32,6 +32,9 @@ from custom_components.mojelektro.const import (
 from custom_components.mojelektro.energy_statistics import statistic_id
 from custom_components.mojelektro.tariffs import TIME_ZONE
 
+from pytest_homeassistant_custom_component.components.recorder.common import (
+    async_wait_recording_done,
+)
 from pytest_homeassistant_custom_component.components.diagnostics import (
     get_diagnostics_for_config_entry,
 )
@@ -146,6 +149,7 @@ async def test_status_and_diagnostics_show_costs(
     state = hass.states.get("sensor.moj_elektro_statistics_imported_until")
     assert state.attributes["cost"] == datetime.fromisoformat(state.state)
 
+    await async_wait_recording_done(hass)
     # hass_client after setup_integration: its access token must be issued
     # after time was moved
     data = await get_diagnostics_for_config_entry(hass, hass_client, setup_integration)

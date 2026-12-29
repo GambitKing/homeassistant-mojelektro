@@ -11,6 +11,9 @@ from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_fire_time_changed,
 )
+from pytest_homeassistant_custom_component.components.recorder.common import (
+    async_wait_recording_done,
+)
 from pytest_homeassistant_custom_component.components.diagnostics import (
     get_diagnostics_for_config_entry,
 )
@@ -42,10 +45,9 @@ async def test_diagnostic_sensors(
     assert state(hass, "newest_reading").state == midnight
     assert state(hass, "last_statistics_import").state == NOW.isoformat()
     assert state(hass, "statistics_imported_until").state == midnight
-    assert (
-        state(hass, "statistics_imported_until").attributes["return_to_grid"]
-        == local_midnight_utc(TODAY)
-    )
+    assert state(hass, "statistics_imported_until").attributes[
+        "return_to_grid"
+    ] == local_midnight_utc(TODAY)
     assert state(hass, "last_error").state == "none"
     assert state(hass, "last_error").attributes["requests"] > 0
 
@@ -95,6 +97,7 @@ async def test_diagnostics(
     setup_integration: MockConfigEntry,
     hass_client,
 ) -> None:
+    await async_wait_recording_done(hass)
     # hass_client after setup_integration: its access token must be issued
     # after the clock was moved, or it has already expired
     diagnostics = await get_diagnostics_for_config_entry(

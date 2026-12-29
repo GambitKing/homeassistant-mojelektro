@@ -74,6 +74,39 @@ def test_high_tariff(start: datetime, high: bool) -> None:
         (local(2026, 6, 20, 3), 5),
         (local(2026, 6, 20, 8), 3),
         (local(2026, 6, 25, 8), 3),  # Statehood Day, a Thursday
+        # the last hours of the old schedule, and the new one from 2027
+        (local(2026, 12, 31, 13), 1),
+        (local(2026, 12, 31, 16), 1),
+        (local(2027, 1, 1, 8), 3),  # New Year, a Friday
+        # 2027, high season, work day
+        (local(2027, 1, 13, 5, 45), 3),
+        (local(2027, 1, 13, 6), 1),
+        (local(2027, 1, 13, 11, 45), 1),
+        (local(2027, 1, 13, 12), 2),
+        (local(2027, 1, 13, 16, 45), 2),
+        (local(2027, 1, 13, 17), 1),
+        (local(2027, 1, 13, 20), 2),
+        (local(2027, 1, 13, 22), 3),
+        # 2027, high season, day off
+        (local(2027, 1, 16, 3), 4),
+        (local(2027, 1, 16, 8), 3),
+        (local(2027, 1, 16, 14), 4),
+        (local(2027, 1, 16, 18), 3),
+        (local(2027, 1, 16, 21), 3),
+        (local(2027, 1, 16, 23), 4),
+        # 2027, low season, work day
+        (local(2027, 6, 16, 3), 5),
+        (local(2027, 6, 16, 8), 3),
+        (local(2027, 6, 16, 14), 4),
+        (local(2027, 6, 16, 18), 3),
+        (local(2027, 6, 16, 21), 3),
+        (local(2027, 6, 16, 23), 5),
+        # 2027, low season, day off
+        (local(2027, 6, 19, 3), 5),
+        (local(2027, 6, 19, 8), 4),
+        (local(2027, 6, 19, 14), 5),
+        (local(2027, 6, 19, 18), 4),
+        (local(2027, 6, 19, 23), 5),
     ],
 )
 def test_time_blocks(start: datetime, block: int) -> None:

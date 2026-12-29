@@ -2,6 +2,7 @@
 
 from datetime import UTC, date, datetime, timedelta
 import json
+from pathlib import Path
 
 import pytest
 
@@ -13,7 +14,7 @@ from custom_components.mojelektro.prices import (
     quarter_cost,
     quarters_in_month,
 )
-from custom_components.mojelektro.tariffs import TIME_ZONE
+from custom_components.mojelektro.tariffs import TIME_ZONE, time_block
 
 from .conftest import FIXTURES
 
@@ -137,3 +138,51 @@ def test_bundled_price_list_is_valid() -> None:
     for plan in price_list.plans.values():
         for price in plan.prices:
             assert 0 < price.mt <= price.vt < 1
+
+
+@pytest.fixture
+def bundled_prices() -> PriceList:
+    path = Path(__file__).parents[1] / "custom_components/mojelektro/prices.json"
+    return PriceList(json.loads(path.read_text(encoding="utf-8")))
+
+
+def test_new_year_2027(bundled_prices: PriceList) -> None:
+    """OVE moves from a price per kW to a price per kWh."""
+    power = [4.0, 5.0, 5.0, 5.0, 5.0]
+    old = bundled_prices.regulated_on(date(2026, 12, 31))
+    new = bundled_prices.regulated_on(date(2027, 1, 1))
+    assert old.per_kwh == pytest.approx(0.00246)
+    assert new.per_kwh == pytest.approx(0.00246 + 0.0034)
+    assert old.ove_spte[0] == 0.77562
+    assert new.ove_spte == (0.0,) * 5
+    assert new.monthly(power) == pytest.approx(
+        2.26759 * 4 + (1.86803 + 0.68853 + 0.17385) * 5
+    )
+
+
+def test_network_charge_2027_matches_the_agency(bundled_prices: PriceList) -> None:
+    """The agency's average household pays about 193 EUR in 2027.
+
+    4,000 kWh a year; 4.1, 4.4 and 3 x 4.5 kW. The use is spread evenly here,
+    not by the agency's profile, so this is only a rough match.
+    """
+    power = [4.1, 4.4, 4.5, 4.5, 4.5]
+    total = sum(
+        bundled_prices.regulated_on(date(2027, month, 1)).monthly(power)
+        for month in range(1, 13)
+    )
+    start = datetime(2027, 1, 1, tzinfo=UTC)
+    for hour in range(8760):
+        local_time = (start + timedelta(hours=hour)).astimezone(TIME_ZONE)
+        price = bundled_prices.regulated_on(local_time.date())
+        total += price.network_energy[time_block(local_time) - 1] * 4000 / 8760
+    assert total == pytest.approx(193, abs=5)
+
+
+def test_gen_i_two_tariff_prices(bundled_prices: PriceList) -> None:
+    plans = [p for p in bundled_prices.plans.values() if "GEN-I" in p.supplier]
+    assert plans
+    for plan in plans:
+        for price in plan.prices:
+            assert price.mt < price.et < price.vt
+            assert (price.vt + price.mt) / 2 == pytest.approx(price.et)

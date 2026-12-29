@@ -28,8 +28,8 @@ FIXED_HOLIDAYS = (
     (12, 26),  # Independence and Unity Day
 )
 
-# Network time blocks by hour in the high season: (first hour, last hour,
-# block on a work day, block on a day off)
+# Until the end of 2026: network time blocks by hour in the high season
+# (first hour, last hour, block on a work day, block on a day off)
 _BLOCK_HOURS = (
     (0, 5, 3, 4),
     (6, 6, 2, 3),
@@ -38,6 +38,17 @@ _BLOCK_HOURS = (
     (16, 19, 1, 2),
     (20, 21, 2, 3),
     (22, 23, 3, 4),
+)
+# From 1 January 2027 (Uradni list RS 2394/2026): (first hour, last hour, high
+# season work day, high season day off, low season work day, low season day off)
+BLOCKS_2027_FROM = date(2027, 1, 1)
+_BLOCK_HOURS_2027 = (
+    (0, 5, 3, 4, 5, 5),
+    (6, 11, 1, 3, 3, 4),
+    (12, 16, 2, 4, 4, 5),
+    (17, 19, 1, 3, 3, 4),
+    (20, 21, 2, 3, 3, 4),
+    (22, 23, 3, 4, 5, 5),
 )
 HIGH_SEASON_MONTHS = (11, 12, 1, 2)
 
@@ -80,6 +91,10 @@ def time_block(start: datetime) -> int:
     """The network time block (1 to 5) for an interval starting then."""
     high_season = start.month in HIGH_SEASON_MONTHS
     work_day = is_work_day(start.date())
+    if start.date() >= BLOCKS_2027_FROM:
+        for first, last, *blocks in _BLOCK_HOURS_2027:
+            if first <= start.hour <= last:
+                return blocks[(0 if high_season else 2) + (0 if work_day else 1)]
     for first, last, busy, quiet in _BLOCK_HOURS:
         if first <= start.hour <= last:
             if high_season:

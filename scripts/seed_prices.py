@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Seed custom_components/mojelektro/prices.json from the AGEN-RS comparator.
+"""Read prices from the AGEN-RS comparator, to compare with prices.json.
 
 The Slovenian energy agency's "Primerjalnik stroškov oskrbe"
 (https://www.agen-rs.si/primerjalnik) lists every supplier's standard
@@ -22,6 +22,13 @@ self-sufficiency, conditional and special offers are not requested.
 
 The output keeps the history already in the file: a plan's prices are
 stored by the date they apply from, so a run never changes past costs.
+
+Known limits, which is why this doesn't write the integration's prices.json:
+- the comparator splits two-tariff use evenly, so VT and MT both come out as
+  their average (the single-tariff price is right)
+- power prices are averaged over the year, although blocks 1, 2 and 5 are
+  charged only in some months
+- it doesn't know the OVE contribution per kWh, used from 2027
 
 Usage:
     python scripts/seed_prices.py                  # today and nearby months
@@ -46,7 +53,8 @@ import urllib.parse
 import urllib.request
 
 ROOT = Path(__file__).resolve().parent.parent
-OUTPUT = ROOT / "custom_components" / "mojelektro" / "prices.json"
+# Not the integration's own prices.json: see "Known limits" above
+OUTPUT = ROOT / "prices-agen.json"
 
 URL = "https://aplikacije.agen-rs.si/web/primerjalnikponudb/domov"
 PORTLET = {

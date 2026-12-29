@@ -1,0 +1,74 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Povezava z Moj elektro API",
+        "description": "Vnesite podatke za povezavo z Moj elektro API.",
+        "data": {
+          "token": "Žeton",
+          "meter_id": "Številka merilnega mesta (EIMM)",
+          "decimal": "Število decimalnih mest senzorjev"
+        },
+        "data_description": {
+          "decimal": "Pustite prazno za privzeto vrednost (4) ali vnesite število decimalnih mest za senzorje energije (0–10)."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Nov žeton za Moj elektro",
+        "description": "Moj elektro je zavrnil žeton za merilno mesto {meter_id}. Na mojelektro.si v razdelku Moj profil ustvarite nov žeton (izberite neomejeno veljavnost) in ga vnesite tukaj.",
+        "data": {
+          "token": "Žeton"
+        }
+      },
+      "reconfigure": {
+        "title": "Ponovna nastavitev Moj elektro",
+        "data": {
+          "token": "Žeton",
+          "decimal": "Število decimalnih mest senzorjev"
+        },
+        "data_description": {
+          "decimal": "Pustite prazno za privzeto vrednost (4) ali vnesite število decimalnih mest za senzorje energije (0–10)."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Povezava z Moj elektro ni uspela. Poskusite znova pozneje.",
+      "invalid_auth": "Moj elektro je zavrnil žeton. Preverite žeton in številko merilnega mesta.",
+      "unknown": "Prišlo je do neznane napake."
+    },
+    "abort": {
+      "already_configured": "To merilno mesto je že nastavljeno.",
+      "reauth_successful": "Žeton je posodobljen.",
+      "reconfigure_successful": "Nastavitve so posodobljene."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Spremljanje stroškov",
+        "description": "Izberite svoj paket električne energije, da se v nadzorni plošči Energija prikaže strošek porabe. Omrežnina, prispevki, trošarina in DDV se prištejejo samodejno. Cene dobaviteljev so iz primerjalnika AGEN-RS (seznam z dne {updated}) in so prikazane brez DDV.",
+        "data": {
+          "plan": "Paket",
+          "two_tariff": "Obračun po višji in nižji tarifi (VT/MT)"
+        },
+        "data_description": {
+          "plan": "Ob spremembi paketa se znova izračunajo stroški za zadnje leto.",
+          "two_tariff": "Izklopite, če imate na računu enotno tarifo (ET)."
+        }
+      },
+      "manual": {
+        "title": "Vaše cene",
+        "description": "Vnesite cene dobavitelja z računa ali cenika, brez DDV. Omrežnina, prispevki, trošarina in DDV se prištejejo samodejno.",
+        "data": {
+          "price_vt": "Višja tarifa (VT), €/kWh",
+          "price_mt": "Nižja tarifa (MT), €/kWh",
+          "price_et": "Enotna tarifa (ET), €/kWh",
+          "monthly_fee": "Mesečno nadomestilo, €"
+        }
+      }
+    },
+    "abort": {
+      "prices_unavailable": "Cenika ni mogoče prebrati. Poskusite znova pozneje."
+    }
+  }
+}

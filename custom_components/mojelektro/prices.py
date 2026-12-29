@@ -8,7 +8,8 @@ A household bill in Slovenia is made of:
   and low (MT) tariff price, plus any surcharge per kWh and a monthly fee
 - the network charge (omrežnina): a price per kWh for each of the 5 time
   blocks, and a monthly price per kW of contracted power in each block
-- the OVE/SPTE contribution, monthly per kW of contracted power
+- the OVE/SPTE contribution, monthly per kW of contracted power until the
+  end of 2026, and per kWh from 2027
 - contributions and excise duty per kWh
 - VAT on all of it
 
@@ -29,6 +30,7 @@ from .tariffs import TIME_ZONE, is_high_tariff, time_block
 SCHEMA_VERSION = 1
 QUARTER = timedelta(minutes=15)
 PER_KWH_LEVIES = ("efficiency", "market_operator", "excise")
+OVE_PER_KWH = "ove_per_kwh"  # from 2027; optional in prices.json
 
 
 class PriceListError(ValueError):
@@ -123,7 +125,8 @@ class PriceList:
                             network_energy=_floats(r["network_energy"]),
                             network_power=_floats(r["network_power"]),
                             ove_spte=_floats(r["ove_spte"]),
-                            per_kwh=sum(float(r[k]) for k in PER_KWH_LEVIES),
+                            per_kwh=sum(float(r[k]) for k in PER_KWH_LEVIES)
+                            + float(r.get(OVE_PER_KWH, 0.0)),
                         )
                         for r in data["regulated"]
                     ),

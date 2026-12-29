@@ -13,8 +13,8 @@ READING_TYPE_DAILY_IMPORT = "32.0.4.1.1.2.12.0.0.0.0.0.0.0.0.3.72.0"
 # How often the sensors are refreshed and the statistics import runs
 SENSOR_UPDATE_MINUTES = 15
 STATISTICS_UPDATE_HOURS = 1
-# How far back the first statistics import reaches
-STATISTICS_BACKFILL_DAYS = 60
+# How far back the first statistics import reaches (Moj Elektro keeps 2 years)
+STATISTICS_BACKFILL_DAYS = 365
 # Days fetched per API request while importing statistics: Moj Elektro
 # refuses ranges where start and end are more than 35 days apart
 STATISTICS_CHUNK_DAYS = 35
@@ -37,7 +37,7 @@ PLAN_MANUAL = "manual"
 
 # Price list kept up to date in the repository
 PRICES_URL = (
-    "https://raw.githubusercontent.com/anzecesar/homeassistant-mojelektro/"
+    "https://raw.githubusercontent.com/GambitKing/homeassistant-mojelektro/"
     "main/custom_components/mojelektro/prices.json"
 )
 PRICES_REFRESH_HOURS = 24

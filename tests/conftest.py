@@ -122,14 +122,17 @@ class FakeMojElektro:
         self.requests: list[URL] = []
         self._quarter_days, self._registers = recorded_readings()
         self.first_day = min(self._quarter_days[READING_TYPE_15MIN_IMPORT])
+        self._first_recorded = self.first_day
         self._last_recorded = max(self._quarter_days[READING_TYPE_15MIN_IMPORT])
 
     # Data, also used by the tests to work out expected values
 
     def _source_day(self, day: date) -> date:
-        """The recorded day standing in for a day after the recording."""
+        """The recorded day standing in for a day outside the recording."""
         while day > self._last_recorded:
             day -= timedelta(days=7)
+        while day < self._first_recorded:  # with first_day set earlier
+            day += timedelta(days=7)
         return day
 
     def day_readings(self, reading_type: str, day: date) -> list[dict]:
@@ -144,7 +147,8 @@ class FakeMojElektro:
             return readings
         return [
             {**reading, "timestamp": _local_iso(moment)}
-            for reading, moment in zip(readings, quarters(day), strict=True)
+            # not strict: the day clocks go forward has 92 intervals, not 96
+            for reading, moment in zip(readings, quarters(day))
         ]
 
     def day_total(self, reading_type: str, day: date) -> float:

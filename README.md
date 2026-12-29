@@ -6,6 +6,9 @@
 
 # Home Assistant Integration of Moj Elektro electricity meter 
 
+> [!NOTE]
+> This is a personal fork of [anzecesar/homeassistant-mojelektro](https://github.com/anzecesar/homeassistant-mojelektro) 0.4.0, itself based on [frlequ/homeassistant-mojelektro](https://github.com/frlequ/homeassistant-mojelektro). To install it, add `https://github.com/GambitKing/homeassistant-mojelektro` in HACS as a custom repository of type integration.
+
 This is an updated version of the custom component for integrating electric utility meter data into Home Assistant. It no longer requires a local certificate to access Moj Elektro but utilizes a **new API** service provided by Informatika.si.
 
 ![Screenshot of a Moj Electro in Home Assistant using Apex Chart Card.](/assets/energy.jpg)
@@ -45,7 +48,7 @@ In Home Assistant
 
 ## Energy dashboard
 
-The integration imports Moj Elektro's 15-minute readings into Home Assistant's long-term statistics every hour, with each hour placed at the time the energy was actually used. The first import fills in the last 60 days, and days missed while Home Assistant was off or the token was invalid are filled in later.
+The integration imports Moj Elektro's 15-minute readings into Home Assistant's long-term statistics every hour, with each hour placed at the time the energy was actually used. The first import fills in the last year (or as much as Moj Elektro has), and days missed while Home Assistant was off or the token was invalid are filled in later.
 
 In **Settings > Dashboards > Energy > Electricity grid**, pick:
 - **Grid consumption:** `Moj Elektro <meter ID> consumption` (`mojelektro:<meter_id>_energy_consumption`)
@@ -65,9 +68,9 @@ Each 15-minute reading is priced with:
 - the efficiency and market operator contributions and excise duty,
 - and VAT.
 
-Monthly amounts (the supplier's fee, the network charge and the OVE/SPTE contribution for your contracted power) are spread evenly over the month. Contracted power is read from Moj Elektro; if it reports 0 kW, as it does for some meters in 2026, there is no power charge in the cost. Changing the plan recalculates the last 60 days. Return to grid is not credited.
+From 2027 the network time blocks have new hours, and the OVE contribution is charged per kWh instead of per kW; both are handled by date. Monthly amounts (the supplier's fee, the network charge and, until the end of 2026, the OVE/SPTE contribution for your contracted power) are spread evenly over the month. Contracted power is read from Moj Elektro; if it reports 0 kW, as it does for some meters in 2026, there is no power charge in the cost. Changing the plan recalculates the last year. Return to grid is not credited.
 
-Supplier plans and the regulated charges come from the energy agency's [comparator](https://www.agen-rs.si/primerjalnik) (standard household price lists with fixed prices per kWh; dynamic and promotional bundle offers aren't included). They're kept in `custom_components/mojelektro/prices.json`, which the integration downloads from this repository once a day, so price changes don't need a new release. Costs are an estimate: check them against your bill.
+Prices are kept in `custom_components/mojelektro/prices.json`, which the integration downloads from this repository once a day, so a price change doesn't need a new release. The regulated charges are from the official acts and GEN-I's prices from its price lists. For other suppliers only the single tariff (ET) is right: with VT/MT billing, use **Enter my own prices**. Costs are an estimate: check them against your bill.
 
 ## Status and troubleshooting
 
@@ -94,11 +97,11 @@ https://github.com/frlequ/network-tariff-card
 
 ### Updating prices
 
-`scripts/seed_prices.py` asks the AGEN-RS comparator for the prices on a few dates (by default the 1st of the last three months, today, next month and next year) and adds them to `prices.json`. The comparator only shows yearly totals, so the script asks for several made-up households and solves the unit prices from the differences; each plan is then checked against one more household, and plans that don't add up are left out. Existing history is kept: prices are stored by the date they apply from.
+Edit `custom_components/mojelektro/prices.json` on `main` and set `updated` to today's date; Home Assistant picks it up within a day. Prices are without VAT.
 
-```bash
-python scripts/seed_prices.py
-python scripts/seed_prices.py --date 2027-01-01
-```
+- **Supplier:** add an entry with a new `valid_from` to the plan's `prices`, and move the plan's `last_seen` forward, or it disappears from the list 60 days later.
+- **Network charge and contributions:** add a period to `regulated`. A period holds the monthly power prices that apply then, so blocks charged only in some months are 0 in the others.
 
-It makes about 13 requests per date, one a second. Review the diff of `prices.json` before committing it: once on `main`, installations pick it up within a day.
+Costs already imported are not changed. To recalculate the last year, choose another plan in the integration's options and then yours again.
+
+`scripts/seed_prices.py` reads the AGEN-RS comparator into `prices-agen.json`, only to compare: see the limits at the top of the script.
