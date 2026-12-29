@@ -130,9 +130,3 @@ python scripts/seed_prices.py --date 2027-01-01
 ```
 
 It makes about 13 requests per date, one a second. Review the diff of `prices.json` before committing it: once on `main`, installations pick it up within a day.
-
-## Report any issues
-
-Thanks and consider giving me a 🌟 star
-
-<a href="https://www.buymeacoffee.com/frlequ" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" style="height: 60px !important;width: 217px !important;" ></a>
