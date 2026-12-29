@@ -1,9 +1,3 @@
-[![hacs default](https://img.shields.io/badge/HACS-Default-green.svg)](https://hacs.xyz)
-[![GitHub issues](https://img.shields.io/github/issues/frlequ/homeassistant-mojelektro)](https://github.com/frlequ/homeassistant-mojelektro/issues) 
-![GitHub User's stars](https://img.shields.io/github/stars/frlequ)
-![GitHub Repo stars](https://img.shields.io/github/stars/frlequ/homeassistant-mojelektro)
-
-
 # Home Assistant Integration of Moj Elektro electricity meter 
 
 > [!NOTE]
